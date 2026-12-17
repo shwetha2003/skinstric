@@ -17,6 +17,9 @@ with sync_playwright() as pw:
   p.on('pageerror',lambda e:print(e))
   p.goto('http://localhost:8271')
   def click(s):p.get_by_text(s,exact=False).first.click()
+  def capture(n):
+   if width==1440:p.screenshot(path='/tmp/'+n+'.png',animations='disabled')
+  capture('home')
   click('Take test')
   def enter(s):
    p.locator('input').fill(s)
@@ -36,8 +39,14 @@ with sync_playwright() as pw:
   else:
    p.locator('input').set_input_files({'name':'test.png','mimeType':'image/png','buffer':p.screenshot()})
   p.get_by_role('button',name='Submit').click()
+  capture('menu')
+  click('Cosmetic concerns')
+  click('Eye bags')
+  assert '46%' in p.locator('.ring').inner_text()
+  click('Back')
   click('Demographics')
   p.locator('.list button').nth(1).click()
+  capture('result')
   assert 'BLACK' in p.locator('aside').inner_text().upper()
   assert '21.34%' in p.locator('.ring').inner_text()
   p.locator('aside button').nth(1).click()

@@ -82,7 +82,8 @@ function Camera({ done }) {
     <>
       <video ref={ref} playsInline muted />
       <p role="status">
-        {status || "Face forward in even light. Keep your face centered."}
+        {status ||
+          "To get better results make sure to have • Neutral expression ◇ Frontal pose ◇ Adequate lighting"}
       </p>
       <button
         className="solid"
@@ -101,7 +102,7 @@ function Arrow({ back, onClick, children }) {
   return (
     <button className={"arrow " + (back ? "left" : "right")} onClick={onClick}>
       <i>
-        <span>{back ? "◀" : "▶"}</span>
+        <span aria-hidden="true" className="pointer"></span>
       </i>
       {children}
     </button>
@@ -116,9 +117,7 @@ function Results({ data, finish }) {
     <section>
       <b>A.I. analysis</b>
       <h2>Demographics</h2>
-      <p>
-        Simulated scores • Select a category and choose the value that fits you.
-      </p>
+      <p>Predicted race &amp; age · Simulated scores</p>
       <div className="grid">
         <aside>
           {groups.map((g) => (
@@ -128,12 +127,15 @@ function Results({ data, finish }) {
               onClick={() => setGroup(g)}
             >
               {selected(g)}
-              <strong>{g}</strong>
+              <strong>{g === "gender" ? "Sex" : g}</strong>
             </button>
           ))}
         </aside>
         <article>
-          <big>{selected(group)}</big>
+          <big>
+            {selected(group)}
+            {group === "age" ? " y.o." : ""}
+          </big>
           <div className="ring" key={group + selected(group)}>
             <svg viewBox="0 0 100 100">
               <circle
@@ -169,6 +171,75 @@ function Results({ data, finish }) {
         <button className="solid" onClick={finish}>
           Confirm
         </button>
+      </div>
+    </section>
+  );
+}
+function Concerns() {
+  const rows = [
+    [
+      "Crow’s feet wrinkles",
+      96,
+      "Fine lines at the outer corners of the eyes.",
+    ],
+    ["Eye bags", 46, "Puffiness beneath the eyes."],
+    ["Frown lines", 32, "Vertical lines between the eyebrows."],
+    [
+      "Tear trough depression",
+      21,
+      "A hollow beneath the inner corner of the eye.",
+    ],
+    ["Forehead lines", 2, "Horizontal creases above the brows."],
+    ["Under-eye dark circles", 1, "Darker areas beneath the eyes."],
+    [
+      "Smile lines",
+      0,
+      "Creases running from the nose to the corners of the mouth.",
+    ],
+    ["Under-eye fat pad", 0, "Fullness along the lower eyelid."],
+  ];
+  const [index, setIndex] = useState(0),
+    [name, score, detail] = rows[index];
+  return (
+    <section>
+      <b>A.I. analysis</b>
+      <h2>Cosmetic concerns</h2>
+      <p>
+        Skin health &amp; aging · Example only · These values are not based on
+        your photo.
+      </p>
+      <div className="grid concerns">
+        <aside>
+          {rows.map(([label, n], i) => (
+            <button
+              key={label}
+              aria-pressed={index === i}
+              onClick={() => setIndex(i)}
+            >
+              {label}
+              <strong>{n}%</strong>
+            </button>
+          ))}
+        </aside>
+        <article>
+          <b>A.I. confidence</b>
+          <div className="ring" key={index}>
+            <svg viewBox="0 0 100 100">
+              <circle
+                cx="50"
+                cy="50"
+                r="49"
+                pathLength="100"
+                strokeDasharray={score + " 100"}
+              />
+            </svg>
+            {score}%
+          </div>
+        </article>
+        <div className="list">
+          <b>{name}</b>
+          <p>{detail}</p>
+        </div>
       </div>
     </section>
   );
@@ -272,7 +343,7 @@ function App() {
             : page === 0
               ? "Intro"
               : page < 8
-                ? "Take test"
+                ? "Intro"
                 : "Analysis"}{" "}
           ]
         </span>
@@ -281,6 +352,7 @@ function App() {
         </button>
       </header>
       <main
+        data-step={page}
         key={page}
         onClickCapture={(e) => {
           if (busy) e.stopPropagation();
@@ -343,8 +415,8 @@ function App() {
             <Arrow onClick={() => go(4)}>Proceed</Arrow>
           </div>
         )}
-        {page === 4 && (
-          <div className="sources">
+        {(page === 4 || page === 5) && (
+          <div className="sources" inert={page === 5}>
             {[
               "Allow A.I. to scan your face",
               "Allow A.I. access to gallery",
@@ -354,23 +426,29 @@ function App() {
                 onClick={() => (i ? file.current.click() : go(5))}
               >
                 <div className="orbit" />
-                <svg viewBox="0 0 100 100">
-                  <circle cx="50" cy="50" r="46" />
-                  <circle cx="50" cy="50" r="42" />
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <circle cx="50" cy="50" r="48" />
+                  <circle cx="50" cy="50" r="43" />
                   {i ? (
                     <>
-                      <rect x="26" y="32" width="48" height="36" rx="3" />
-                      <circle cx="60" cy="42" r="4" />
-                      <path d="M26 60L42 44L56 58L64 50L74 60" />
+                      <circle cx="55" cy="40" r="10" fill="currentColor" />
+                      <path
+                        fill="currentColor"
+                        d="M10 40L50 71L90 50A40 40 0 0 1 10 40"
+                      />
                     </>
                   ) : (
-                    <>
-                      <path d="M24 38H37L41 31H59L63 38H76V68H24Z" />
-                      <circle cx="50" cy="52" r="11" />
-                    </>
+                    Array.from({ length: 6 }, (_, j) => (
+                      <path
+                        key={j}
+                        transform={"rotate(" + 60 * j + " 50 50)"}
+                        fill={j % 2 ? "none" : "currentColor"}
+                        d="M28 13A43 43 0 0 1 71 13L59 36H41Z"
+                      />
+                    ))
                   )}
                 </svg>
-                {s}
+                <span>{s}</span>
               </button>
             ))}
             <input
@@ -384,8 +462,8 @@ function App() {
         )}
         {page === 5 && (
           <div className="dialog">
-            <b>Allow camera access?</b>
-            <p>You can review your selfie before submitting it.</p>
+            <b>Allow A.I. to access your camera</b>
+
             <button onClick={() => go(4)}>Deny</button>
             <button onClick={() => go(6)}>Allow</button>
           </div>
@@ -394,7 +472,7 @@ function App() {
         {page === 7 && (
           <div>
             <img src={image} alt="Photo preview" />
-            <h3>Is this photo clear?</h3>
+            <h3>Great shot!</h3>
             <p>
               {demo
                 ? "Offline demo • No upload"
@@ -410,14 +488,34 @@ function App() {
         )}
         {page === 8 && (
           <div>
-            <h3>A.I. analysis</h3>
-            <p>Select a category to review your results.</p>
-            <button className="tile" onClick={() => go(9)}>
-              <span>Demographics</span>
-            </button>
+            <div className="label">
+              <b>A.I. analysis</b>
+              <p>
+                A.I. has estimated the following. Fix estimated information if
+                needed.
+              </p>
+            </div>
+            <div className="orbit" />
+            <div className="menu">
+              {[
+                "Demographics",
+                "Cosmetic concerns",
+                "Skin type details",
+                "Weather",
+              ].map((title, i) => (
+                <button
+                  key={title}
+                  disabled={i > 1}
+                  onClick={() => go(i ? 13 : 9)}
+                >
+                  <span>{title}</span>
+                </button>
+              ))}
+            </div>
             <Arrow onClick={() => go(9)}>Get summary</Arrow>
           </div>
         )}
+        {page === 13 && <Concerns />}
         {page === 9 && <Results data={data} finish={() => go(12)} />}
         {page === 10 && (
           <form
@@ -460,7 +558,7 @@ function App() {
           <Arrow
             back
             onClick={() =>
-              go([0, 0, 1, 2, 3, 4, 4, camera ? 6 : 4, 4, 8, 0, 0, 8][page])
+              go([0, 0, 1, 2, 3, 4, 4, camera ? 6 : 4, 4, 8, 0, 0, 8, 8][page])
             }
           >
             Back

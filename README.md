@@ -11,3 +11,7 @@ The default build sends name and location to skinstricPhaseOne when the second f
 After building, run `python -m http.server 8271 -d dist` in one terminal. In another, install Python Playwright with `python -m pip install playwright` and run `CHROME=/path/to/chromium python smoke.py`. The test intercepts both API routes. It checks invalid input, payloads, gallery upload, virtual selfie and retake, score selection and confirmation at three widths.
 
 Before release, check live API responses, physical camera permissions, final Figma alignment and the deployed URL.
+
+## Design scope
+
+The four diamonds follow the internship design. Demographics uses API data in live mode. Cosmetic Concerns is a labeled, interactive example from the design. Skin Type Details and Weather are inactive because the internship API supplies neither dataset. The interface uses a system sans-serif fallback for Roobert TRIAL.
