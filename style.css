@@ -895,3 +895,14 @@ body:has(main:is([data-step="8"], [data-step="9"], [data-step="13"]))
     width: 60%;
   }
 }
+
+/* The gallery picker opens from the custom gallery button only. */
+input[hidden] {
+  display: none;
+}
+@media (max-width: 800px) {
+  .hero small {
+    left: 50%;
+    text-align: center;
+  }
+}
