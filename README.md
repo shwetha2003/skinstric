@@ -1,5 +1,19 @@
 # Skinstric
 
+**Shwetha Rajan · Frontend internship project**
+
+[Live website](https://skinstric-shwetha.vercel.app/) · [Sample mode](https://skinstric-shwetha.vercel.app/#demo) · [Review walkthrough](Skinstric-Review.pdf) · [EOD reports](https://docs.google.com/document/d/1MK8AvP6LsMVfUyd6aLu0UDpZTAFiOD33nrabgXrlmPw/edit)
+
+## Review in two minutes
+
+1. Choose **Take Test**. Try a number to check validation, then enter a name and location.
+2. Upload a JPG, PNG or WebP up to 15 MB, or grant camera permission and take a photo. Review or retake before submitting.
+3. Open **Demographics**. Switch between Race, Age and Sex. Scores appear in descending order with two decimal places. Select a row to update the summary and chart, then use Reset or Confirm.
+
+Use sample mode to review the flow without uploading any personal information. The live API returns simulated values.
+
+## Local setup
+
 React and Vite implementation of the three-phase internship brief. Use Node 22.12+ and run `npm ci`, then `npm run dev`. For production run `npm run build` and serve dist over HTTPS. In Vercel import the repository with the Vite preset, output directory dist.
 
 ## Data flow
@@ -10,7 +24,7 @@ The default build sends name and location to skinstricPhaseOne when the second f
 
 After building, run `python -m http.server 8271 -d dist` in one terminal. In another, install Python Playwright with `python -m pip install playwright` and run `CHROME=/path/to/chromium python smoke.py`. The test intercepts both API routes. It checks invalid input, payloads, gallery upload, virtual selfie and retake, score selection and confirmation at three widths.
 
-Before release, check live API responses, physical camera permissions, final Figma alignment and the deployed URL.
+The deployed app was checked in Chromium at 390, 768 and 1440 px using live API responses, test images and a virtual camera. Physical phone testing and a full visual comparison remain open. The Vercel deployment is a manual production upload.
 
 ## Design scope
 
